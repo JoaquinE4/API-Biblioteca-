@@ -1,0 +1,487 @@
+{
+  "info": {
+    "_postman_id": "c722e3ae-f2b7-4fb8-b9e3-32c13b8a2e73",
+    "name": "Biblioteca API - TPE Parte 3",
+    "description": "Colección completa de endpoints para la API REST de Biblioteca",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "34678272",
+    "_collection_link": "https://go.postman.co/collection/34678272-c722e3ae-f2b7-4fb8-b9e3-32c13b8a2e73?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Login - Obtener Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('token', jsonData.token);",
+                  "    console.log('✅ Token guardado en variable de entorno');",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"webadmin\",\n  \"password\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Obtiene un token JWT para realizar operaciones autenticadas.\n\nCredenciales por defecto:\n- usuario: admin\n- password: password123"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Escritores",
+      "item": [
+        {
+          "name": "Listar todos los escritores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/escritores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores"
+              ]
+            },
+            "description": "Obtiene la lista completa de todos los escritores."
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenar escritores por fecha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/escritores/orden?short=ASC",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores",
+                "orden"
+              ],
+              "query": [
+                {
+                  "key": "short",
+                  "value": "ASC",
+                  "description": "ASC = más viejos primero, DESC = más nuevos primero"
+                }
+              ]
+            },
+            "description": "Obtiene los escritores ordenados por fecha de nacimiento."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener un escritor por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/escritores/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores",
+                "1"
+              ]
+            },
+            "description": "Obtiene los detalles completos de un escritor específico."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear nuevo escritor",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Verifica que tengas un token",
+                  "if (!pm.environment.get('token')) {",
+                  "    console.log('⚠️ No hay token. Ejecuta primero: Login - Obtener Token');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    console.log('✅ Escritor creado exitosamente');",
+                  "} else if (pm.response.code === 401) {",
+                  "    console.log('❌ Token inválido o expirado. Obtén uno nuevo.');",
+                  "} else if (pm.response.code === 403) {",
+                  "    console.log('❌ No tienes permisos (necesitas ser admin)');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "description": "Tu token JWT obtenido en Login"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Julio Cortázar\",\n  \"descripcion\": \"Escritor argentino de ficción y poesía\",\n  \"fecha_nac\": \"1914-12-26\",\n  \"origen\": \"Bruselas, Bélgica\",\n  \"img\": \"https://ejemplo.com/cortazar.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/escritores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores"
+              ]
+            },
+            "description": "Crea un nuevo escritor (requiere token de admin).\n\nCampos obligatorios: nombre, fecha_nac, origen\nCampos opcionales: descripcion, img"
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar un escritor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    console.log('✅ Escritor actualizado exitosamente');",
+                  "} else if (pm.response.code === 404) {",
+                  "    console.log('❌ El escritor no existe (ID inválido)');",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo4LCJ1c2VybmFtZSI6IndlYmFkbWluIiwicm9sIjpbImFkbWluIl0sImV4cCI6MTc4MjA2OTQ4OX0.tP7BryEN5Fs86ohHl1OPBC3h_XAWA4mGLtRni4TOn7U",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"mario Cortázar\",\n  \"descripcion\": \"Escritor argentino de ficción y poesía\",\n  \"fecha_nac\": \"1914-12-26\",\n  \"origen\": \"Bruselas, Bélgica\",\n  \"img\": \"https://ejemplo.com/cortazar.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/escritores/51",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores",
+                "51"
+              ]
+            },
+            "description": "Actualiza la información de un escritor existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar un escritor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "    console.log('✅ Escritor eliminado exitosamente');",
+                  "} else if (pm.response.code === 404) {",
+                  "    console.log('❌ El escritor no existe');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/api/escritores/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "escritores",
+                "1"
+              ]
+            },
+            "description": "Elimina un escritor de la base de datos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Libros",
+      "item": [
+        {
+          "name": "Listar todos los libros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/libros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "libros"
+              ]
+            },
+            "description": "Obtiene la lista completa de todos los libros."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener un libro por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/libros/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "libros",
+                "1"
+              ]
+            },
+            "description": "Obtiene los detalles completos de un libro específico."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear nuevo libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    console.log('✅ Libro creado exitosamente');",
+                  "} else if (pm.response.code === 401) {",
+                  "    console.log('❌ Token inválido o expirado');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"El Quijote\",\n  \"sinopsis\": \"Las aventuras de Don Quijote de la Mancha\",\n  \"anio\": 1605,\n  \"autor\": \"Miguel de Cervantes\",\n  \"genero\": \"Novela\",\n  \"img\": \"https://ejemplo.com/quijote.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/libros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "libros"
+              ]
+            },
+            "description": "Crea un nuevo libro (requiere token de admin).\n\nCampos obligatorios: titulo, autor, genero\nCampos opcionales: sinopsis, anio, img"
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar un libro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Cien años de soledad (Edición revisada)\",\n  \"sinopsis\": \"La historia de la familia Buendía a lo largo de cien años\",\n  \"anio\": 1967,\n  \"autor\": \"Gabriel García Márquez\",\n  \"genero\": \"Realismo Mágico\",\n  \"img\": \"https://nueva-url.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/libros/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "libros",
+                "1"
+              ]
+            },
+            "description": "Actualiza la información de un libro existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar un libro",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/api/libros/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "libros",
+                "1"
+              ]
+            },
+            "description": "Elimina un libro de la base de datos."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost",
+      "type": "string",
+      "description": "URL base de la API (ajusta si tu servidor está en otro puerto)"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Token JWT obtenido en Login - se guarda automáticamente"
+    }
+  ]
+}
